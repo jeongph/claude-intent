@@ -72,15 +72,7 @@ grep -l "<short-sha>" docs/intent/*/decision.md
 ls -d docs/intent/<NNNN>-*/  # 정확히 1개여야 정상
 ```
 
-### 3. INDEX 보조 활용
-
-`docs/intent/_INDEX.md`를 읽어 시간순과 관계 정보를 추가로 확보한다:
-- 매칭된 사이클의 정확한 행 위치
-- supersedes/refines 관계를 한눈에 파악
-
-`_INDEX.md`가 없고 이전 이름의 `INDEX.md`만 있으면 그것을 읽는다.
-
-### 4. 관계 체인 추적
+### 3. 관계 체인 추적
 
 매칭된 각 결정 frontmatter에서:
 
@@ -99,14 +91,14 @@ grep -l "refines:.*<id>\|retracts:.*<id>" docs/intent/*/decision.md
 
 체인 깊이는 **1단계만**. 2단계 이상은 사용자가 명시적으로 요청 시.
 
-### 5. 출력 형식
+### 4. 출력 형식
 
 #### 결과 0건
 ```
 "<query>" 매칭되는 사이클 없음
 
 확인:
-  - docs/intent/_INDEX.md (현재 N개 사이클)
+  - docs/intent/ (현재 N개 사이클)
   - 다른 키워드/파일로 재검색
 ```
 
@@ -149,7 +141,7 @@ grep -l "refines:.*<id>\|retracts:.*<id>" docs/intent/*/decision.md
 
 상세 내용(전체 본문, transcript.md)이 필요하면 사용자가 추가 요청 (`#0042 본문`, `#0042 transcript`).
 
-### 6. 다음 행동 제안 (선택)
+### 5. 다음 행동 제안 (선택)
 
 매칭이 있으면 마지막에 한 줄 안내:
 
