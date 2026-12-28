@@ -1,6 +1,6 @@
 ---
 name: intent-why
-description: Use when the user wants to find the intent behind code, search past decisions, or trace the "why" of a file/function/keyword/commit. 사용자가 한국어로 "이 코드 왜 이래?", "왜 이렇게 됐지?", "intent why", "이전 결정 찾아", "이 파일 의도", "src/X 왜 도입?", "이거 왜 만든거야", "결정 검색", "사이클 찾아"라고 하거나, 영어로 "why this code?", "intent why", "why was X introduced?", "find decision about Y"라고 할 때. Searches docs/intent/ INDEX and frontmatter to find relevant cycles, follows supersedes/refines chains, displays results without modifying anything. Read-only.
+description: Use when the user wants to find the intent behind code, search past decisions, or trace the "why" of a file/function/keyword/commit. 사용자가 한국어로 "이 코드 왜 이래?", "왜 이렇게 됐지?", "intent why", "이전 결정 찾아", "이 파일 의도", "src/X 왜 도입?", "이거 왜 만든거야", "결정 검색", "사이클 찾아"라고 하거나, 영어로 "why this code?", "intent why", "why was X introduced?", "find decision about Y"라고 할 때. Searches the frontmatter and body of docs/intent/ decisions to find relevant cycles, follows supersedes/refines chains, displays results without modifying anything. Read-only.
 ---
 
 # Intent Why
