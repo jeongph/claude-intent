@@ -118,7 +118,7 @@ docs/intent/
 
 ## 평가
 
-`evals/`의 케이스는 임시 git 저장소에서 스킬을 실행해 생성된 기록과 답변을 검사한다. 대부분 정규식으로, 일부는 LLM 판정으로 검사한다. 스킬 템플릿, 개인정보 규칙, 조회 규칙을 바꾸면 실행한다.
+`evals/`의 케이스는 임시 git 저장소에서 스킬을 실행해 생성된 기록과 답변을 검사한다. 대부분 정규식으로, 일부는 파일 유무와 스킬 호출 여부, LLM 판정으로 검사한다. 스킬 템플릿, 개인정보 규칙, 조회 규칙을 바꾸면 실행한다.
 
 ```
 claude plugin eval . --scaffold --ablation none --allow-tools Write Edit Bash --no-publish
