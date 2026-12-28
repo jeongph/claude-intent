@@ -49,7 +49,7 @@
 
 > "이번 사이클 정리해줘"
 
-→ `intent-record` 스킬 발동 → 대화 기록에서 의도, 대안, 근거, 가정 추출 → `docs/intent/<NNNN>-<slug>/decision.md` + `transcript.md` 저장 + `_INDEX.md` 갱신 → 저장 보고 (파일 경로, 범위, 비워 두거나 가린 항목)
+→ `intent-record` 스킬 발동 → 대화 기록에서 의도, 대안, 근거, 가정 추출 → `docs/intent/<NNNN>-<slug>/decision.md` + `transcript.md` 저장 → 저장 보고 (파일 경로, 범위, 비워 두거나 가린 항목, 겹친 번호)
 
 저장 전에 초안을 먼저 보고 싶을 때:
 
@@ -61,7 +61,7 @@
 
 > "src/retry.ts 왜 이래?"
 
-→ `intent-why` 스킬 발동 → frontmatter와 INDEX 검색 → 관련 결정 표시 + 관계 체인 추적 (철회된 결정은 ⚠️ 경고)
+→ `intent-why` 스킬 발동 → frontmatter와 본문 검색 → 관련 결정 표시 + 관계 체인 추적 (철회된 결정은 ⚠️ 경고)
 
 결정이 더 명확해졌거나 무효가 됐을 때:
 
@@ -75,7 +75,6 @@
 
 ```
 docs/intent/
-├── _INDEX.md                         # 자동 생성 timeline
 ├── 0001-add-retry-backoff/
 │   ├── decision.md                   # 정제본 (yaml frontmatter + 본문)
 │   └── transcript.md                 # raw 대화 발췌
@@ -86,9 +85,13 @@ docs/intent/
 
 자세한 데이터 형식은 [skills/intent-record/SKILL.md](skills/intent-record/SKILL.md)의 "데이터 형식" 절 참고.
 
-### 이전 이름(`INDEX.md`)을 쓰던 프로젝트
+### 예전 버전이 만든 목차(`_INDEX.md`·`INDEX.md`)
 
-별도 조치가 필요 없다. `intent-record`, `intent-refine`, `intent-retract`가 인덱스를 다음에 갱신할 때 처리한다: `INDEX.md`만 있으면 `_INDEX.md`로 이름을 바꾸고, `_INDEX.md`가 이미 있으면 그것을 최신으로 보고 `INDEX.md`에만 있던 행을 병합한 뒤 `INDEX.md`를 지운다. `intent-why`는 조회 전용이라 파일을 바꾸지 않고, `_INDEX.md`가 없으면 `INDEX.md`를 읽는다.
+0.7.0부터 `docs/intent/_INDEX.md`를 만들거나 갱신하지 않는다. 시간순은 디렉토리 번호가, 결정 사이의 관계는 각 `decision.md`의 frontmatter가 담고, `intent-why`는 frontmatter와 본문을 직접 검색한다. 목차는 커밋되는 파일이라 여러 브랜치가 동시에 기록을 남길 때마다 충돌했다. 남아 있는 `_INDEX.md`·`INDEX.md`는 스킬이 읽지도, 고치지도, 지우지도 않는다. 목차의 내용은 각 `decision.md`에도 있으므로, 직접 덧붙인 내용이 없다면 지워도 된다.
+
+### 번호가 겹쳤을 때
+
+여러 브랜치가 같은 번호로 기록하면 디렉토리 이름이 달라 충돌 없이 병합되고, 번호가 겹친다. `intent-record`는 기록할 때, `intent-why`는 조회할 때 겹친 번호를 알려 준다. 번호를 자동으로 옮기지는 않으니, 한쪽의 디렉토리 이름과 `id`, 그 기록을 가리키는 관계 필드를 직접 고친다.
 
 ## 설치
 

@@ -1,6 +1,6 @@
 ---
 name: intent-why
-description: Use when the user wants to find the intent behind code, search past decisions, or trace the "why" of a file/function/keyword/commit. 사용자가 한국어로 "이 코드 왜 이래?", "왜 이렇게 됐지?", "intent why", "이전 결정 찾아", "이 파일 의도", "src/X 왜 도입?", "이거 왜 만든거야", "결정 검색", "사이클 찾아"라고 하거나, 영어로 "why this code?", "intent why", "why was X introduced?", "find decision about Y"라고 할 때. Searches docs/intent/ INDEX and frontmatter to find relevant cycles, follows supersedes/refines chains, displays results without modifying anything. Read-only.
+description: Use when the user wants to find the intent behind code, search past decisions, or trace the "why" of a file/function/keyword/commit. 사용자가 한국어로 "이 코드 왜 이래?", "왜 이렇게 됐지?", "intent why", "이전 결정 찾아", "이 파일 의도", "src/X 왜 도입?", "이거 왜 만든거야", "결정 검색", "사이클 찾아"라고 하거나, 영어로 "why this code?", "intent why", "why was X introduced?", "find decision about Y"라고 할 때. Searches the frontmatter and body of docs/intent/ decisions to find relevant cycles, follows supersedes/refines chains, displays results without modifying anything. Read-only.
 ---
 
 # Intent Why
@@ -16,7 +16,7 @@ description: Use when the user wants to find the intent behind code, search past
 ### 1. 파일 경로 검색
 - 트리거: `src/retry.ts`, `auth/middleware.go` 같은 경로 형태
 - 입력 예: "src/retry.ts 왜?", "auth 왜 이렇게 됐어"
-- 검색: frontmatter `files` 필드 매칭
+- 검색: frontmatter `files` 필드 매칭. 본문에만 나오는 경로는 "본문에서 언급"으로 구분
 
 ### 2. 키워드 검색
 - 트리거: 자연어 키워드
@@ -40,20 +40,21 @@ description: Use when the user wants to find the intent behind code, search past
 ### 1. 사전 점검
 
 ```bash
-ls docs/intent/ 2>/dev/null
+ls docs/intent/ 2>/dev/null | grep -E '^[0-9]{4}-'
 ```
 
-- `docs/intent/`가 없거나 비어 있으면 "기록된 사이클이 없음. `intent-record`로 첫 사이클부터 만드세요." 알림 후 종료. **추측과 환각 금지.**
-- 있으면 다음 단계.
+- 결과가 없으면 "기록된 사이클이 없음. `intent-record`로 첫 사이클부터 만드세요." 알림 후 종료. **추측과 환각 금지.**
+- 있으면 다음 단계. 결과의 줄 수가 현재 사이클 수다.
+- `_INDEX.md`나 `INDEX.md`가 남아 있어도 읽거나, 고치거나, 지우지 않는다. 예전 버전이 만든 목차라 최신이 아니다.
 
 ### 2. 검색 실행
 
 #### 파일 경로
 ```bash
-grep -l "^  - <file-path>$" docs/intent/*/decision.md
-# 또는 frontmatter files 블록 안에 매칭
-grep -B1 -A20 "^files:" docs/intent/*/decision.md | grep -l "<file-path>"
+grep -lF "<file-path>" docs/intent/*/decision.md
 ```
+
+찾은 결정마다 frontmatter의 `files`에 그 경로가 있는지 확인한다. 본문에만 나오면 "본문에서 언급"이라고 구분해 보여 준다.
 
 #### 키워드
 ```bash
@@ -72,15 +73,9 @@ grep -l "<short-sha>" docs/intent/*/decision.md
 ls -d docs/intent/<NNNN>-*/  # 정확히 1개여야 정상
 ```
 
-### 3. INDEX 보조 활용
+2개 이상이면 여러 브랜치가 같은 번호를 쓴 것이다. 모두 보여 주고 번호가 겹쳤다고 알린다.
 
-`docs/intent/_INDEX.md`를 읽어 시간순과 관계 정보를 추가로 확보한다:
-- 매칭된 사이클의 정확한 행 위치
-- supersedes/refines 관계를 한눈에 파악
-
-`_INDEX.md`가 없고 이전 이름의 `INDEX.md`만 있으면 그것을 읽는다.
-
-### 4. 관계 체인 추적
+### 3. 관계 체인 추적
 
 매칭된 각 결정 frontmatter에서:
 
@@ -91,28 +86,37 @@ ls -d docs/intent/<NNNN>-*/  # 정확히 1개여야 정상
 - **`retracts: [<id>, ...]`** → 이 결정이 무엇을 철회했는지 한 줄로 표시
 - **`retracted_by: <id>`** → **⚠️ 경고 필수**: "⚠️ #NNNN에서 철회됨 — 이 결정은 무효" (superseded 경고와 동일 패턴)
 
-**레거시 백링크 폴백**: 구버전 스키마로 기록된 결정에는 `refined_by`/`retracted_by` 필드가 없을 수 있다. 매칭된 결정에 backward 필드가 없으면 다른 결정들의 forward 필드를 역스캔해 보완한다:
+**뒷링크 보완**: backward 필드(`superseded_by`/`refined_by`/`retracted_by`)는 없거나, 비어 있거나, 갱신이 빠졌을 수 있다. 매칭된 결정마다 다른 결정의 forward 필드를 역스캔하고, 빠진 관계가 나오면 backward 필드에 적힌 것과 똑같이 표시한다:
 
 ```bash
-grep -l "refines:.*<id>\|retracts:.*<id>" docs/intent/*/decision.md
+# 한 줄 목록과 여러 줄 목록을 모두 찾는다. 여러 줄 목록이면 파일을 열어 어느 필드의 값인지 확인한다.
+grep -nE '^(supersedes|refines|retracts):.*<id>|^ *- *"?<id>"?$' docs/intent/*/decision.md
 ```
+
+**겹친 번호**: 어떤 방식으로 찾았든, 관계를 표시하기 전에 매칭된 결정의 번호와 관계가 가리키는 번호가 겹치는지 확인한다:
+
+```bash
+ls docs/intent/ 2>/dev/null | grep -oE '^[0-9]{4}' | sort | uniq -d
+```
+
+겹친 번호를 가리키는 관계는 어느 기록을 뜻하는지 번호만으로 알 수 없다. 이때는 역스캔으로 찾은 관계에 "철회됨", "뒤집음" 같은 경고를 붙이지 않고, "#0021이 #0020을 철회했지만 #0020이 두 개라 어느 쪽인지 불분명"처럼 알린다. 그 결정 자신의 backward 필드에 적힌 관계는 그대로 표시한다.
 
 체인 깊이는 **1단계만**. 2단계 이상은 사용자가 명시적으로 요청 시.
 
-### 5. 출력 형식
+### 4. 출력 형식
 
 #### 결과 0건
 ```
 "<query>" 매칭되는 사이클 없음
 
 확인:
-  - docs/intent/_INDEX.md (현재 N개 사이클)
+  - docs/intent/ (현재 N개 사이클)
   - 다른 키워드/파일로 재검색
 ```
 
 추측해서 빈 결과를 채우지 말 것.
 
-#### 결과 1건 이상 (시간 역순)
+#### 결과 1건 이상 (`date` 역순)
 
 ```
 <query> 관련 사이클 N개
@@ -149,7 +153,7 @@ grep -l "refines:.*<id>\|retracts:.*<id>" docs/intent/*/decision.md
 
 상세 내용(전체 본문, transcript.md)이 필요하면 사용자가 추가 요청 (`#0042 본문`, `#0042 transcript`).
 
-### 6. 다음 행동 제안 (선택)
+### 5. 다음 행동 제안 (선택)
 
 매칭이 있으면 마지막에 한 줄 안내:
 
