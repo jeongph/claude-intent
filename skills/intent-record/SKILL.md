@@ -50,7 +50,12 @@ ls docs/intent/ 2>/dev/null | grep -oE '^[0-9]{4}' | sort -n | tail -1
 
 ```bash
 ls docs/intent/ 2>/dev/null | grep -oE '^[0-9]{4}' | sort | uniq -d
-ls -d docs/intent/<겹친 번호>-*/   # 어떤 기록인지 확인
+```
+
+겹친 번호가 나왔을 때만 어떤 기록인지 확인한다.
+
+```bash
+ls -d docs/intent/<겹친 번호>-*/
 ```
 
 결과가 있어도 기록은 그대로 진행하고, 겹친 번호와 디렉토리를 8단계 보고에 적는다. 스킬이 번호를 옮기지는 않는다. 어느 쪽을 옮길지, 그 번호를 가리키는 관계 필드를 어떻게 고칠지는 사용자가 정한다.
@@ -249,7 +254,7 @@ backward 필드(`superseded_by`/`refined_by`/`retracted_by`) 갱신은 append-on
 `docs/intent/<NNNN>-<slug>/`에 `decision.md`(정제본)와 `transcript.md`(대화 발췌)를 둔다. 목차 파일은 두지 않는다. 시간순은 디렉토리 번호가, 결정 사이의 관계는 각 `decision.md`의 frontmatter가 담는다. 0.6.0 이하가 만든 `docs/intent/_INDEX.md`나 `INDEX.md`가 남아 있어도 읽거나, 고치거나, 지우지 않는다.
 
 ### 필드 규칙
-- **id**: 4자리 zero-padded. `docs/intent/` 디렉토리 번호의 최대값 + 1. 한 번 부여하면 변경하지 않는다.
+- **id**: 4자리 zero-padded. `docs/intent/` 디렉토리 번호의 최대값 + 1. 한 번 부여하면 변경하지 않는다. 겹친 번호를 사용자가 직접 옮길 때만 예외다.
 - **slug**: 영어 소문자 kebab-case, 4-6 단어. 디렉토리명은 `<id>-<slug>`.
 - 관계는 3종 대칭 구조다. forward는 새 결정에, backward는 옛 결정에 기록한다:
 
