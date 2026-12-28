@@ -55,5 +55,14 @@ cat > docs/intent/0001-adopt-exponential-retry-backoff/transcript.md <<'EOF'
 고정 30초 재시도를 지수 백오프로 바꾸자.
 EOF
 
+# 0.6.0 이하가 만든 목차. 남아 있어도 스킬이 고치지 않는지 본다.
+cat > docs/intent/_INDEX.md <<'EOF'
+# Intent Timeline
+
+| ID | 날짜 | 제목 | 커밋 | 관계 |
+|----|------|------|------|------|
+| [0001](0001-adopt-exponential-retry-backoff/) | 2026-01-05 | 재시도 간격을 고정 30초에서 지수 백오프로 변경 | — | — |
+EOF
+
 git add -A
 git commit -qm "docs(intent): 재시도 결정 기록"
