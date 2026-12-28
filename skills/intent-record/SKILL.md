@@ -1,7 +1,7 @@
 ---
 name: intent-record
 description: >-
-  Use when the user wants to record/save the current work cycle's intent, decisions, and trade-offs into docs/intent/. 사용자가 한국어로 "이번 사이클 정리해줘", "기록해줘", "intent record", "사이클 저장", "방금 한 거 의도 저장", "오늘 작업 의도 기록", "이거 의도 남겨", "사이클 마무리" 같은 말을 하거나, 영어로 "record this cycle", "save the intent", "log the decision", "intent record"라고 할 때. 구분: 이미 기록된 결정에 근거나 가정을 보강만 하는 건 intent-refine, 기록된 결정을 대체 없이 무효화하는 건 intent-retract 영역. 기존 결정을 뒤집고 대체하는 기록(supersedes)은 이 스킬 영역이다. 병합 뒤 같은 번호가 된 기록을 "겹친 번호 정리해줘"라고 할 때도 쓴다.
+  Use when the user wants to record/save the current work cycle's intent, decisions, and trade-offs into docs/intent/. 사용자가 한국어로 "이번 사이클 정리해줘", "기록해줘", "intent record", "사이클 저장", "방금 한 거 의도 저장", "오늘 작업 의도 기록", "이거 의도 남겨", "사이클 마무리" 같은 말을 하거나, 영어로 "record this cycle", "save the intent", "log the decision", "intent record"라고 할 때. 구분: 이미 기록된 결정에 근거나 가정을 보강만 하는 건 intent-refine, 기록된 결정을 대체 없이 무효화하는 건 intent-retract 영역. 기존 결정을 뒤집고 대체하는 기록(supersedes)은 이 스킬 영역이다.
 ---
 
 # Intent Record
@@ -50,9 +50,10 @@ ls docs/intent/ 2>/dev/null | grep -oE '^[0-9]{4}' | sort -n | tail -1
 
 ```bash
 ls docs/intent/ 2>/dev/null | grep -oE '^[0-9]{4}' | sort | uniq -d
+ls -d docs/intent/<겹친 번호>-*/   # 어떤 기록인지 확인
 ```
 
-결과가 있어도 기록은 그대로 진행하고, 겹친 번호를 8단계 보고에 적는다. 정리는 사용자가 요청할 때 [번호가 겹쳤을 때](#번호가-겹쳤을-때)에 따라 한다.
+결과가 있어도 기록은 그대로 진행하고, 겹친 번호와 디렉토리를 8단계 보고에 적는다. 스킬이 번호를 옮기지는 않는다. 어느 쪽을 옮길지, 그 번호를 가리키는 관계 필드를 어떻게 고칠지는 사용자가 정한다.
 
 ### 3. 의도 추출
 
@@ -221,17 +222,6 @@ backward 필드(`superseded_by`/`refined_by`/`retracted_by`) 갱신은 append-on
 
 기록된 결정의 정교화 전용 흐름은 `intent-refine`, 철회는 `intent-retract` 스킬이 담당한다.
 
-## 번호가 겹쳤을 때
-
-사용자가 겹친 번호를 정리해 달라고 하면 한쪽을 다음 번호로 옮긴다.
-
-1. 옮길 쪽은 기준 브랜치에 아직 병합되지 않은 기록이다. 둘 다 병합됐으면 `date`가 늦은 쪽이고, 그것도 같으면 사용자에게 묻는다.
-2. 디렉토리 이름의 번호와 `decision.md`의 `id`를 함께 바꾼다.
-3. 다른 결정의 관계 필드가 옮긴 기록을 가리키면 새 번호로 바꾼다. 겹친 번호를 가리키는 필드가 어느 쪽을 뜻하는지 분명하지 않으면 사용자에게 묻는다.
-4. 이미 커밋된 메시지의 `Intent:` trailer는 고치지 않는다. 옛 번호가 적힌 커밋이 있으면 사용자에게 알린다.
-
-본문과 그 밖의 필드는 건드리지 않는다.
-
 ## 개인정보
 
 기록은 저장소에 커밋되어 다른 사람과 공유된다. `decision.md`와 `transcript.md` 모두 다음을 지킨다.
@@ -256,10 +246,10 @@ backward 필드(`superseded_by`/`refined_by`/`retracted_by`) 갱신은 append-on
 ## 데이터 형식
 
 ### 디렉토리
-`docs/intent/<NNNN>-<slug>/`에 `decision.md`(정제본)와 `transcript.md`(대화 발췌)를 둔다. 목차 파일은 두지 않는다. 시간순은 디렉토리 번호가, 결정 사이의 관계는 각 `decision.md`의 frontmatter가 담는다. 0.6.0 이하가 만든 `docs/intent/_INDEX.md`나 `INDEX.md`가 남아 있어도 읽거나 고치지 않는다.
+`docs/intent/<NNNN>-<slug>/`에 `decision.md`(정제본)와 `transcript.md`(대화 발췌)를 둔다. 목차 파일은 두지 않는다. 시간순은 디렉토리 번호가, 결정 사이의 관계는 각 `decision.md`의 frontmatter가 담는다. 0.6.0 이하가 만든 `docs/intent/_INDEX.md`나 `INDEX.md`가 남아 있어도 읽거나, 고치거나, 지우지 않는다.
 
 ### 필드 규칙
-- **id**: 4자리 zero-padded. `docs/intent/` 디렉토리 번호의 최대값 + 1. 한 번 부여하면 변경하지 않는다. [번호가 겹쳤을 때](#번호가-겹쳤을-때)만 예외다.
+- **id**: 4자리 zero-padded. `docs/intent/` 디렉토리 번호의 최대값 + 1. 한 번 부여하면 변경하지 않는다.
 - **slug**: 영어 소문자 kebab-case, 4-6 단어. 디렉토리명은 `<id>-<slug>`.
 - 관계는 3종 대칭 구조다. forward는 새 결정에, backward는 옛 결정에 기록한다:
 
