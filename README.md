@@ -61,7 +61,7 @@
 
 > "src/retry.ts 왜 이래?"
 
-→ `intent-why` 스킬 발동 → frontmatter 검색 → 관련 결정 표시 + 관계 체인 추적 (철회된 결정은 ⚠️ 경고)
+→ `intent-why` 스킬 발동 → frontmatter와 본문 검색 → 관련 결정 표시 + 관계 체인 추적 (철회된 결정은 ⚠️ 경고)
 
 결정이 더 명확해졌거나 무효가 됐을 때:
 
@@ -87,7 +87,9 @@ docs/intent/
 
 ### 예전 버전이 만든 목차(`_INDEX.md`·`INDEX.md`)
 
-0.7.0부터 `docs/intent/_INDEX.md`를 만들거나 갱신하지 않는다. 시간순은 디렉토리 번호가, 결정 사이의 관계는 각 `decision.md`의 frontmatter가 담고, `intent-why`는 frontmatter와 본문을 직접 검색한다. 목차는 커밋되는 파일이라 여러 브랜치가 동시에 기록을 남길 때마다 충돌했다. 남아 있는 `_INDEX.md`·`INDEX.md`는 스킬이 읽지도 고치지도 않으니 저장소에서 지운다.
+0.7.0부터 `docs/intent/_INDEX.md`를 만들거나 갱신하지 않는다. 시간순은 디렉토리 번호가, 결정 사이의 관계는 각 `decision.md`의 frontmatter가 담고, `intent-why`는 frontmatter와 본문을 직접 검색한다. 목차는 커밋되는 파일이라 여러 브랜치가 동시에 기록을 남길 때마다 충돌했다. 남아 있는 `_INDEX.md`·`INDEX.md`는 스킬이 읽지도, 고치지도, 지우지도 않는다. 목차의 내용은 각 `decision.md`에도 있으므로, 직접 덧붙인 내용이 없다면 지워도 된다.
+
+여러 브랜치가 같은 번호로 기록하면 병합한 뒤 번호가 겹칠 수 있다. `intent-record`가 다음에 기록할 때 겹친 번호를 알려 주고, "겹친 번호 정리해줘"라고 하면 한쪽을 다음 번호로 옮긴다.
 
 ## 설치
 

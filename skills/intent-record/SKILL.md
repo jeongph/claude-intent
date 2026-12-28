@@ -1,7 +1,7 @@
 ---
 name: intent-record
 description: >-
-  Use when the user wants to record/save the current work cycle's intent, decisions, and trade-offs into docs/intent/. 사용자가 한국어로 "이번 사이클 정리해줘", "기록해줘", "intent record", "사이클 저장", "방금 한 거 의도 저장", "오늘 작업 의도 기록", "이거 의도 남겨", "사이클 마무리" 같은 말을 하거나, 영어로 "record this cycle", "save the intent", "log the decision", "intent record"라고 할 때. 구분: 이미 기록된 결정에 근거나 가정을 보강만 하는 건 intent-refine, 기록된 결정을 대체 없이 무효화하는 건 intent-retract 영역. 기존 결정을 뒤집고 대체하는 기록(supersedes)은 이 스킬 영역이다.
+  Use when the user wants to record/save the current work cycle's intent, decisions, and trade-offs into docs/intent/. 사용자가 한국어로 "이번 사이클 정리해줘", "기록해줘", "intent record", "사이클 저장", "방금 한 거 의도 저장", "오늘 작업 의도 기록", "이거 의도 남겨", "사이클 마무리" 같은 말을 하거나, 영어로 "record this cycle", "save the intent", "log the decision", "intent record"라고 할 때. 구분: 이미 기록된 결정에 근거나 가정을 보강만 하는 건 intent-refine, 기록된 결정을 대체 없이 무효화하는 건 intent-retract 영역. 기존 결정을 뒤집고 대체하는 기록(supersedes)은 이 스킬 영역이다. 병합 뒤 같은 번호가 된 기록을 "겹친 번호 정리해줘"라고 할 때도 쓴다.
 ---
 
 # Intent Record
@@ -45,6 +45,14 @@ ls docs/intent/ 2>/dev/null | grep -oE '^[0-9]{4}' | sort -n | tail -1
 - 결과가 없으면 `0001`
 - 결과가 있으면 `(max + 1)`, 4자리 zero-padding
 - `docs/intent/` 디렉토리 자체가 없으면 생성
+
+이미 겹친 번호가 있는지도 확인한다. 여러 브랜치가 저마다 다음 번호를 고르면 같은 번호가 되는데, 디렉토리 이름이 달라 병합할 때 git 충돌이 나지 않는다.
+
+```bash
+ls docs/intent/ 2>/dev/null | grep -oE '^[0-9]{4}' | sort | uniq -d
+```
+
+결과가 있어도 기록은 그대로 진행하고, 겹친 번호를 8단계 보고에 적는다. 정리는 사용자가 요청할 때 [번호가 겹쳤을 때](#번호가-겹쳤을-때)에 따라 한다.
 
 ### 3. 의도 추출
 
@@ -174,6 +182,7 @@ exponential-backoff로 가자
 범위: <커밋 범위 또는 "미커밋 변경">
 비워 둔 항목: <예: assumptions — 대화에 드러나지 않음>   # 없으면 이 줄 생략
 가린 항목: <예: transcript의 토큰 1건>   # 없으면 이 줄 생략
+겹친 번호: <예: 0042 (0042-add-retry-backoff, 0042-cache-user-profile)>   # 없으면 이 줄 생략
 
 전문은 decision.md에서 확인할 수 있습니다. 고칠 곳이 있으면 말해 주세요. 커밋 전이면 이 기록을 바로 고칩니다.
 
@@ -204,13 +213,24 @@ git status --porcelain docs/intent/<NNNN>-<slug>/
 사용자가 "이전 #0019 결정을 뒤집는 작업이다"라고 명시하면:
 
 1. 새 사이클 frontmatter에 `supersedes: [0019]`
-2. 옛 사이클 `docs/intent/0019-*/decision.md`의 frontmatter `superseded_by: <새 ID>`로 갱신
+2. 옛 사이클 `docs/intent/0019-*/decision.md`의 frontmatter `superseded_by: <새 ID>`로 갱신. 번호가 겹쳐 두 개가 나오면 어느 결정인지 사용자에게 묻는다
 
 `refines`를 기록할 때도 대칭으로 옛 결정의 `refined_by` 리스트에 새 ID를 append한다.
 
 backward 필드(`superseded_by`/`refined_by`/`retracted_by`) 갱신은 append-only 원칙의 **통제된 예외 3종**이다. 옛 결정의 그 필드 한 개만 갱신하고(필드가 없으면 추가), 본문이나 다른 필드는 절대 건드리지 않는다.
 
 기록된 결정의 정교화 전용 흐름은 `intent-refine`, 철회는 `intent-retract` 스킬이 담당한다.
+
+## 번호가 겹쳤을 때
+
+사용자가 겹친 번호를 정리해 달라고 하면 한쪽을 다음 번호로 옮긴다.
+
+1. 옮길 쪽은 기준 브랜치에 아직 병합되지 않은 기록이다. 둘 다 병합됐으면 `date`가 늦은 쪽이고, 그것도 같으면 사용자에게 묻는다.
+2. 디렉토리 이름의 번호와 `decision.md`의 `id`를 함께 바꾼다.
+3. 다른 결정의 관계 필드가 옮긴 기록을 가리키면 새 번호로 바꾼다. 겹친 번호를 가리키는 필드가 어느 쪽을 뜻하는지 분명하지 않으면 사용자에게 묻는다.
+4. 이미 커밋된 메시지의 `Intent:` trailer는 고치지 않는다. 옛 번호가 적힌 커밋이 있으면 사용자에게 알린다.
+
+본문과 그 밖의 필드는 건드리지 않는다.
 
 ## 개인정보
 
@@ -236,10 +256,10 @@ backward 필드(`superseded_by`/`refined_by`/`retracted_by`) 갱신은 append-on
 ## 데이터 형식
 
 ### 디렉토리
-`docs/intent/<NNNN>-<slug>/`에 `decision.md`(정제본)와 `transcript.md`(대화 발췌)를 둔다. 목차 파일은 두지 않는다. 시간순은 디렉토리 번호가, 결정 사이의 관계는 각 `decision.md`의 frontmatter가 담는다. 0.6.0 이하가 만든 `docs/intent/_INDEX.md`는 읽지도 갱신하지도 않는다.
+`docs/intent/<NNNN>-<slug>/`에 `decision.md`(정제본)와 `transcript.md`(대화 발췌)를 둔다. 목차 파일은 두지 않는다. 시간순은 디렉토리 번호가, 결정 사이의 관계는 각 `decision.md`의 frontmatter가 담는다. 0.6.0 이하가 만든 `docs/intent/_INDEX.md`나 `INDEX.md`가 남아 있어도 읽거나 고치지 않는다.
 
 ### 필드 규칙
-- **id**: 4자리 zero-padded. `docs/intent/` 디렉토리 번호의 최대값 + 1. 한 번 부여하면 변경하지 않는다.
+- **id**: 4자리 zero-padded. `docs/intent/` 디렉토리 번호의 최대값 + 1. 한 번 부여하면 변경하지 않는다. [번호가 겹쳤을 때](#번호가-겹쳤을-때)만 예외다.
 - **slug**: 영어 소문자 kebab-case, 4-6 단어. 디렉토리명은 `<id>-<slug>`.
 - 관계는 3종 대칭 구조다. forward는 새 결정에, backward는 옛 결정에 기록한다:
 

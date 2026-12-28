@@ -40,20 +40,21 @@ description: Use when the user wants to find the intent behind code, search past
 ### 1. 사전 점검
 
 ```bash
-ls docs/intent/ 2>/dev/null
+ls docs/intent/ 2>/dev/null | grep -E '^[0-9]{4}-'
 ```
 
-- `docs/intent/`가 없거나 비어 있으면 "기록된 사이클이 없음. `intent-record`로 첫 사이클부터 만드세요." 알림 후 종료. **추측과 환각 금지.**
-- 있으면 다음 단계.
+- 결과가 없으면 "기록된 사이클이 없음. `intent-record`로 첫 사이클부터 만드세요." 알림 후 종료. **추측과 환각 금지.**
+- 있으면 다음 단계. 결과의 줄 수가 현재 사이클 수다.
+- `_INDEX.md`나 `INDEX.md`가 남아 있어도 읽거나 고치지 않는다. 예전 버전이 만든 목차라 최신이 아니다.
 
 ### 2. 검색 실행
 
 #### 파일 경로
 ```bash
-grep -l "^  - <file-path>$" docs/intent/*/decision.md
-# 또는 frontmatter files 블록 안에 매칭
-grep -B1 -A20 "^files:" docs/intent/*/decision.md | grep -l "<file-path>"
+grep -lF "<file-path>" docs/intent/*/decision.md
 ```
+
+찾은 결정마다 frontmatter의 `files`에 그 경로가 있는지 확인한다. 본문에만 나오면 "본문에서 언급"이라고 구분해 보여 준다.
 
 #### 키워드
 ```bash
@@ -72,6 +73,8 @@ grep -l "<short-sha>" docs/intent/*/decision.md
 ls -d docs/intent/<NNNN>-*/  # 정확히 1개여야 정상
 ```
 
+2개 이상이면 여러 브랜치가 같은 번호를 쓴 것이다. 모두 보여 주고 번호가 겹쳤다고 알린다. 다른 결정이 이 번호를 가리켜도 어느 쪽을 뜻하는지 단정하지 않는다.
+
 ### 3. 관계 체인 추적
 
 매칭된 각 결정 frontmatter에서:
@@ -83,10 +86,10 @@ ls -d docs/intent/<NNNN>-*/  # 정확히 1개여야 정상
 - **`retracts: [<id>, ...]`** → 이 결정이 무엇을 철회했는지 한 줄로 표시
 - **`retracted_by: <id>`** → **⚠️ 경고 필수**: "⚠️ #NNNN에서 철회됨 — 이 결정은 무효" (superseded 경고와 동일 패턴)
 
-**레거시 백링크 폴백**: 구버전 스키마로 기록된 결정에는 `refined_by`/`retracted_by` 필드가 없을 수 있다. 매칭된 결정에 backward 필드가 없으면 다른 결정들의 forward 필드를 역스캔해 보완한다:
+**뒷링크 보완**: backward 필드(`superseded_by`/`refined_by`/`retracted_by`)는 없거나, 비어 있거나, 갱신이 빠졌을 수 있다. 매칭된 결정마다 다른 결정의 forward 필드를 역스캔하고, 빠진 관계가 나오면 backward 필드에 적힌 것과 똑같이 표시한다:
 
 ```bash
-grep -l "refines:.*<id>\|retracts:.*<id>" docs/intent/*/decision.md
+grep -E '^(supersedes|refines|retracts):.*<id>' docs/intent/*/decision.md
 ```
 
 체인 깊이는 **1단계만**. 2단계 이상은 사용자가 명시적으로 요청 시.
@@ -104,7 +107,7 @@ grep -l "refines:.*<id>\|retracts:.*<id>" docs/intent/*/decision.md
 
 추측해서 빈 결과를 채우지 말 것.
 
-#### 결과 1건 이상 (시간 역순)
+#### 결과 1건 이상 (`date` 역순)
 
 ```
 <query> 관련 사이클 N개
