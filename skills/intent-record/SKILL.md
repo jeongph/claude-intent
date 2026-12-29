@@ -75,7 +75,7 @@ ls -d docs/intent/<겹친 번호>-*/
 | `trade-offs` | 받아들인 비용 | "이게 늘긴 하는데", "X는 포기" 발화 |
 | `rejected` | 일찍 기각한 옵션 + 이유 | "그건 아니야 왜냐면" 발화 |
 | `assumptions` | 결정이 의존하는 가정 | 대화에서 누군가 말한 가정만. 없으면 `[]` |
-| `files` | 변경 파일 | 커밋한 파일은 `git -c core.quotepath=false show --name-only --format= <commits에 적은 커밋들>`, 커밋하지 않은 파일은 1단계의 `git status` |
+| `files` | 변경 파일 | 커밋한 파일은 `git -c core.quotepath=false show -m --first-parent --name-only --format= <commits에 적은 커밋들>`, 커밋하지 않은 파일은 1단계의 `git status` |
 | `commits` | 관련 커밋 | `git log --since=<cycle-start>` |
 | `title` | 결정 한 줄 요약 | `intent`를 한 줄로 줄인다 |
 

@@ -58,6 +58,21 @@ check suggest 'cat > a.md <<'"'"'EOF'"'"'\nWe don'"'"'t retry.\nEOF\ngit add a.m
 check suggest 'cat > a.md <<-EOF\n\tsay \"hi\n\tEOF\ngit commit -m \"$(cat <<'"'"'EOF'"'"'\nfeat: don'"'"'t\nEOF\n)\"'
 check suggest 'grep -v '"'"'\\'"'"' f; git commit -m '"'"'x'"'"''
 
+# heredoc이 아닌 <<, 낱말이 아닌 구분자
+check suggest 'n=3; echo $((1 << n))\ngit commit -m x'
+check suggest 'grep -rn '"'"'<<EOF'"'"' hooks\ngit commit -m x'
+check suggest '# use <<EOF here\ngit commit -m x'
+check suggest 'cat > a.md <<'"'"'END-OF-FILE'"'"'\nhi\nEND-OF-FILE\ngit commit -m x'
+check suggest 'cat > a.md <<'"'"'END OF'"'"'\ndon'"'"'t\nEND OF\ngit commit -m '"'"'x'"'"''
+check suggest 'cat > a.md <<끝\ndon'"'"'t\n끝\ngit commit -m '"'"'x'"'"''
+# 백슬래시와 $
+check suggest 'echo $'"'"'don\\'"'"'t'"'"' > f\ngit add f && git commit -m '"'"'x'"'"''
+check suggest 'echo \\\\\ngit commit -m x'
+check suggest '# path C:\\\ngit commit -m x'
+check suggest '\\git commit -m x'
+check suggest 'x=${a/ #/b} && git commit -m x'
+check suggest 'git -C `git rev-parse --show-toplevel` commit -m x'
+
 check silent 'git status'
 check silent 'git log commit'
 check silent 'git log --grep=commit'
@@ -65,13 +80,19 @@ check silent 'git commit-tree HEAD^{tree}'
 check silent 'git commit-graph write'
 check silent 'grep -rn \"git commit\" docs'
 check silent 'grep -rn '"'"'git commit'"'"' docs'
+check silent 'echo \"run git commit -m x now\" > a'
+check silent 'echo '"'"'run git commit -m x now'"'"' > a'
 check silent 'gh pr create --body \"먼저 git commit을 실행\"'
 check silent 'ls # git commit'
 check silent 'ls;# git commit'
 check silent 'cat > a.md <<'"'"'EOF'"'"'\ngit commit -m x\nEOF'
+check silent 'cat > a.md <<'"'"'END-OF-FILE'"'"'\ngit commit -m x\nEND-OF-FILE'
+check silent 'cat > a.md <<-EOF\n    EOF\n\tgit commit -m x\n\tEOF'
 
 long=$(printf '%0100000d' 0)
 expect suggest "$(run "$(payload "git commit -F - <<EOF\\n$long\\nEOF")")" '본문이 100KB인 커밋'
+lines=$(printf 'touch some-file\\n%.0s' $(seq 8000))
+expect suggest "$(run "$(payload "git commit -m x\\n$lines")")" '커밋 뒤로 8000줄이 이어지는 명령'
 expect silent "$(run '')" '빈 입력'
 expect silent "$(run '{"tool_input":{"command":"git commit')" '끊긴 JSON'
 
