@@ -30,9 +30,12 @@ description: >-
 
 ```bash
 git log --oneline -10
-git diff HEAD --stat
-git diff HEAD
+git -c core.quotepath=false status --porcelain -uall
+git -c core.quotepath=false diff HEAD --stat
+git -c core.quotepath=false diff HEAD
 ```
+
+`git diff HEAD`에는 아직 `git add`하지 않은 새 파일이 나오지 않는다. 새 파일은 `git status`에서 `??`로 나온 줄로 확인하고, 필요하면 파일을 열어 내용을 본다. 커밋이 하나도 없는 저장소에서는 `git log`와 `git diff HEAD`가 실패하므로 `git status`만 쓴다.
 
 정한 범위는 8단계 보고에 적는다.
 
@@ -72,7 +75,7 @@ ls -d docs/intent/<겹친 번호>-*/
 | `trade-offs` | 받아들인 비용 | "이게 늘긴 하는데", "X는 포기" 발화 |
 | `rejected` | 일찍 기각한 옵션 + 이유 | "그건 아니야 왜냐면" 발화 |
 | `assumptions` | 결정이 의존하는 가정 | 대화에서 누군가 말한 가정만. 없으면 `[]` |
-| `files` | 변경 파일 | `git diff --name-only` |
+| `files` | 변경 파일 | 커밋한 파일은 `git -c core.quotepath=false show -m --first-parent --name-only --format= <commits에 적은 커밋들>`, 커밋하지 않은 파일은 1단계의 `git status` |
 | `commits` | 관련 커밋 | `git log --since=<cycle-start>` |
 | `title` | 결정 한 줄 요약 | `intent`를 한 줄로 줄인다 |
 
@@ -206,13 +209,13 @@ exponential-backoff로 가자
 사용자가 저장된 기록의 수정을 요청하면 그 기록이 커밋됐는지 확인한다.
 
 ```bash
-git status --porcelain docs/intent/<NNNN>-<slug>/
+git log --oneline -1 -- docs/intent/<NNNN>-<slug>/decision.md
 ```
 
 | 결과 | 동작 |
 |---|---|
-| 출력이 있다 (아직 커밋되지 않음) | `decision.md`를 직접 고친다 |
-| 출력이 없다 (커밋됨) | 본문을 고치지 않는다. 보강은 `intent-refine`, 대체는 새 기록의 `supersedes`, 무효화는 `intent-retract`로 남긴다 |
+| 커밋이 나오지 않는다 (아직 커밋되지 않음. 커밋이 없는 저장소라 실패할 때도 같다) | `decision.md`를 직접 고친다 |
+| 커밋이 나온다 (커밋됨. 관계 필드가 바뀌어 `git status`에 나오는 기록도 여기에 든다) | 본문을 고치지 않는다. 보강은 `intent-refine`, 대체는 새 기록의 `supersedes`, 무효화는 `intent-retract`로 남긴다 |
 
 ## 관계 처리 (supersedes / refines)
 
@@ -245,7 +248,7 @@ backward 필드(`superseded_by`/`refined_by`/`retracted_by`) 갱신은 append-on
 기록 자체가 성립하지 않는 경우다. 이때만 저장하지 않고 사용자에게 알리거나 묻는다.
 
 - `git`이 초기화되지 않은 디렉토리: 사용자에게 알리고 종료한다. claude-intent는 git 위에서 동작한다.
-- 변경사항 0건: 사용자에게 "기록할 변경 없음"을 알리고 종료한다. **예외**: supersede 목적 기록(코드 변경 없이 기존 결정을 뒤집고 대체하는 결정)은 변경사항 0건을 허용하며, 이때 `commits`/`files`는 빈 리스트로 둔다.
+- 변경사항 0건(1단계의 `git status`에도 새 파일이 없고 범위에 커밋도 없음): 사용자에게 "기록할 변경 없음"을 알리고 종료한다. **예외**: supersede 목적 기록(코드 변경 없이 기존 결정을 뒤집고 대체하는 결정)은 변경사항 0건을 허용하며, 이때 `commits`/`files`는 빈 리스트로 둔다.
 - 대화 내 의도 추출 실패(`intent`를 한 문장으로 쓸 근거가 대화에 없음): 추측하지 않고 사용자에게 직접 입력을 요청한다.
 
 ## 데이터 형식
