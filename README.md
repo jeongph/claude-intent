@@ -128,6 +128,8 @@ claude plugin eval . --scaffold --ablation none --allow-tools Write Edit Bash --
 - 케이스당 2회 실행하며 실제 모델을 호출하므로 비용이 든다. `--max-cost-usd`로 상한을 둘 수 있다.
 - 결과는 `evals/results/`에 쌓이며 git에서 제외된다. `--no-publish`가 없으면 보고서가 claude.ai에 게시된다.
 
+커밋 뒤 기록을 제안하는 훅은 모델 없이 `bash tests/suggest-on-commit.test.sh`로 확인한다.
+
 ## License
 
 MIT
